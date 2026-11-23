@@ -7,8 +7,12 @@ let
   passwd = import (dirs.defaults + /passwd);
 in
 {
-  # Use the systemd-boot EFI boot loader.
-  boot.loader.systemd-boot.enable = true;
+  # Use Lanzaboote for Secure Boot.
+  boot.loader.systemd-boot.enable = false;
+  boot.lanzaboote = {
+    enable = true;
+    pkiBundle = "/var/lib/sbctl";
+  };
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Set your time zone.
@@ -43,6 +47,8 @@ in
       "/var/lib/tailscale"
       # Certain NixOS things like UIDs and GIDs
       "/var/lib/nixos"
+      # Secure Boot keys used by Lanzaboote.
+      "/var/lib/sbctl"
     ];
     files = [
       "/etc/machine-id"
@@ -80,6 +86,8 @@ in
 
   environment.systemPackages = with pkgs; [
     kakoune
+    # Secure Boot key management and debugging
+    sbctl
     # Audio control
     pavucontrol
     pamixer

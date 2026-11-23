@@ -14,6 +14,9 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     impermanence.url = "github:nix-community/impermanence/master";
+
+    lanzaboote.url = "github:nix-community/lanzaboote/v1.2.0";
+    lanzaboote.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -23,6 +26,7 @@
       nixpkgs,
       home-manager,
       impermanence,
+      lanzaboote,
       ...
     }: {
       nixosConfigurations = {
@@ -81,6 +85,7 @@
             }
             home-manager.nixosModules.home-manager
             impermanence.nixosModules.impermanence
+            lanzaboote.nixosModules.lanzaboote
             {
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
