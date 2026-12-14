@@ -67,7 +67,7 @@ in
   ];
 
   programs.ssh = {
-    enable = true;
+    enable = machine != "work";
   } // configs.ssh;
 
   programs.git = {
