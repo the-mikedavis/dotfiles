@@ -28,7 +28,11 @@
       impermanence,
       lanzaboote,
       ...
-    }: {
+    }:
+    let
+      inherit (import ./defaults/data.nix) work-laptop;
+    in
+    {
       nixosConfigurations = {
         mango2 = let
           system = "x86_64-linux";
@@ -108,7 +112,26 @@
         # nix run nix-darwin/master#darwin-rebuild -- switch --flake .#ice1
         ice1 = darwin.lib.darwinSystem {
           system = "aarch64-darwin";
-          specialArgs = { inherit inputs; };
+          specialArgs = {
+            inherit inputs;
+            username = "michael";
+            machine = "mbp";
+          };
+          modules = [
+            ./darwin/configuration.nix
+            home-manager.darwinModules.home-manager
+          ];
+        };
+        # Work laptop. The hostname and username live in the git-crypt
+        # encrypted defaults/data.nix.
+        # nix run nix-darwin/master#darwin-rebuild -- switch --flake .
+        ${work-laptop.hostname} = darwin.lib.darwinSystem {
+          system = "aarch64-darwin";
+          specialArgs = {
+            inherit inputs;
+            username = work-laptop.user;
+            machine = "work";
+          };
           modules = [
             ./darwin/configuration.nix
             home-manager.darwinModules.home-manager

@@ -1,5 +1,5 @@
 # Home-manager configuration for a macbook
-{ pkgs, ... }:
+{ pkgs, lib, config, machine, ... }:
 
 let
   dirs = {
@@ -11,7 +11,7 @@ let
   configs = {
     fish = import (dirs.defaults + /fish) { inherit pkgs; };
     ssh = import (dirs.defaults + /ssh);
-    git = import (dirs.defaults + /git) { inherit pkgs; } "mbp";
+    git = import (dirs.defaults + /git) { inherit pkgs; } machine;
     sway = import (dirs.defaults + /sway) { inherit pkgs; };
     kitty = import (dirs.defaults + /kitty);
     firefox = import (dirs.defaults + /firefox) { inherit pkgs; };
@@ -61,6 +61,9 @@ in
     direnv
     podman
     qemu
+    watch
+    git-absorb
+    pay-respects
   ];
 
   programs.ssh = {
@@ -74,7 +77,12 @@ in
 
   xdg.configFile."helix/config.toml".source = (dirs.defaults + /helix/config.toml);
   xdg.configFile."helix/themes/grv.toml".source = (dirs.colorschemes + /helix/grv.toml);
-  xdg.configFile."tree-sitter/config.json".source = (dirs.defaults + /tree-sitter/config.json);
+  xdg.configFile."tree-sitter/config.json".text = builtins.toJSON (
+    lib.importJSON (dirs.defaults + /tree-sitter/config.json)
+    // {
+      parser-directories = [ "${config.home.homeDirectory}/src/trees" ];
+    }
+  );
   xdg.configFile."kitty/dark-theme.auto.conf".source = (dirs.colorschemes + /kitty/grv.conf);
   # Commented out and created manually while I figure out a light theme.
   # xdg.configFile."kitty/light-theme.auto.conf".source = (dirs.colorschemes + /kitty/grv_light.conf);
@@ -93,6 +101,11 @@ in
   } // configs.lazygit;
 
   programs.zoxide = {
+    enable = true;
+    enableFishIntegration = true;
+  };
+
+  programs.mise = {
     enable = true;
     enableFishIntegration = true;
   };

@@ -1,13 +1,14 @@
-{pkgs, ...}:
+{ pkgs, username, machine, ... }:
 
 {
   system.stateVersion = 5;
   programs.fish.enable = true;
-  users.users.michael = {
-    home = "/Users/michael";
+  environment.shells = [ pkgs.fish ];
+  users.users.${username} = {
+    home = "/Users/${username}";
     shell = pkgs.fish;
   };
-  nix.settings.trusted-users = ["root" "michael"];
+  nix.settings.trusted-users = ["root" username];
   nix.extraOptions = ''
     auto-optimise-store = true
     experimental-features = nix-command flakes
@@ -20,7 +21,8 @@
   nixpkgs.config.allowUnfree = true;
   home-manager.useGlobalPkgs = true;
   home-manager.useUserPackages = true;
-  home-manager.users.michael = import ./home.nix;
+  home-manager.extraSpecialArgs = { inherit machine; };
+  home-manager.users.${username} = import ./home.nix;
   # Use touch ID for sudo
   security.pam.services.sudo_local.touchIdAuth = true;
 }

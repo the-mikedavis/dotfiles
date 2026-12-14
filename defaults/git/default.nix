@@ -1,22 +1,30 @@
 { pkgs }:
 machine:
 let
+  misc-data = import ../data.nix;
   ssh-key-id =
     if machine == "mango2" then
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPW6mBMwoA+5f405+mGTs9s/hH6vRhsCmPaPJzARKtXd"
+    else if machine == "work" then
+      misc-data.work-laptop.ssh-key-id
     else
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK0cXT0qj1t/sRKhBcchbsZXM/gTIz8cCD/YO2SrrBkj";
-  identity = if machine == "mango2" then "michael@mango2" else "michael@ice1.local";
+  identity =
+    if machine == "mango2" then
+      "michael@mango2"
+    else if machine == "work" then
+      misc-data.work-laptop.signing-identity
+    else
+      "michael@ice1.local";
   allowed_signers = pkgs.writeText "allowed_signers" ''
     ${identity} ${ssh-key-id}
   '';
-  misc-data = import ../data.nix;
 in
 {
   settings = {
     user = {
       name = "Michael Davis";
-      email = misc-data.personal-email;
+      email = if machine == "work" then misc-data.work-email else misc-data.personal-email;
     };
     alias = {
       git = "!exec git";
@@ -82,6 +90,7 @@ in
       contents.user.email = misc-data.work-email;
     }
   ];
+  lfs.enable = machine == "work";
   signing = {
     key = ssh-key-id;
     signByDefault = true;
